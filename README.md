@@ -232,5 +232,4 @@ Antes de aplicar la seguridad podemos ver el html de wordpress por defecto si es
 * **Herramienta utilizada:** Gemini (Google).  
 * **Fecha:** 13 de diciembre de 2026.  
 * **Finalidad:** Apoyo en la depuración de errores durante el aprovisionamiento con WP-CLI y VirtualBox, verificación de sintaxis en los scripts Bash.  
-### 2.1. Configuración de la máquina virtual (`Vagrantfile` y `.env`)  
-
+### 2.1. Configuració

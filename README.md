@@ -155,13 +155,13 @@ wpscan --url https://localhost:8443 --disable-tls-checks
 
 Resultado antes de la seguridad  
 
-![Resultado de WPScan antes de la seguridad](imágenes/Captura5.png)  
-![Resultado de WPScan antes de la seguridad 2](imágenes/Captura6.png)  
+![Resultado de WPScan antes de la seguridad](Imágenes/Captura5.png)  
+![Resultado de WPScan antes de la seguridad 2](Imágenes/Captura6.png)  
 
 Resultado despues de la seguridad  
 
-![Resultado de WPScan despues de la seguridad](imágenes/Captura8.png)  
-![Resultado de WPScan despues de la seguridad](imágenes/Captura9.png)  
+![Resultado de WPScan despues de la seguridad](Imágenes/Captura8.png)  
+![Resultado de WPScan despues de la seguridad](Imágenes/Captura9.png)  
 
 | Hallazgo | Riesgo | Medida aplicada | Resultado después |
 | :--- | :---: | :--- | :--- |
@@ -177,30 +177,30 @@ Una vez finalizado el despliegue automático mediante `vagrant up`, se realizaro
 
 * **Estado de la máquina virtual, nombre de host y servicios activos (`nginx`, `php8.2-fpm` y `mariadb`):**  
 
-![Estado de la máquina virtual](imágenes/Captura10.png)  
-![Hostname y servicios LEMP activos](imágenes/Captura11.png)  
+![Estado de la máquina virtual](Imágenes/Captura10.png)  
+![Hostname y servicios LEMP activos](Imágenes/Captura11.png)  
 
 * **Verificación de permisos (`755` en carpetas, `644` en ficheros y `640` en `wp-config.php`), listado de usuarios con sus roles y plugins activos mediante WP-CLI:**  
 
-![Permisos, usuarios y plugins con WP-CLI](imágenes/Captura12.png)  
+![Permisos, usuarios y plugins con WP-CLI](Imágenes/Captura12.png)  
 
 * **Acceso por HTTPS (`https://localhost:8443`), portada personalizada con mi nombre y verificación del certificado SSL autofirmado (`CN=localhost`):**  
 
-![Portada de WordPress en HTTPS](imágenes/Captura13.png)  
-![Información del certificado SSL en Firefox](imágenes/Captura14.png)   
+![Portada de WordPress en HTTPS](Imágenes/Captura13.png)  
+![Información del certificado SSL en Firefox](Imágenes/Captura14.png)   
 
 * **Panel de administración como `javier_admin` (con *Limit Login Attempts Reloaded* activo), ausencia del editor de archivos en el menú *Apariencia* y límite de subida ampliado a 64 MB en *Medios*:**  
  
-![Menú Apariencia sin editor de archivos](imágenes/Captura15.png)  
-![Límite de subida de 64 MB en Medios](imágenes/Captura16.png)  
+![Menú Apariencia sin editor de archivos](Imágenes/Captura15.png)  
+![Límite de subida de 64 MB en Medios](Imágenes/Captura16.png)  
 
 * **Comprobación de permisos del usuario colaborador (`javier_colaborador`), donde no puede publicar directamente sino únicamente enviar entradas para revisión:**  
 
-![Vista de colaborador con botón Enviar para revisión](imágenes/Captura17.png)  
+![Vista de colaborador con botón Enviar para revisión](Imágenes/Captura17.png)  
 
 Antes de aplicar la seguridad podemos ver el html de wordpress por defecto si escribimos la URl en el navegador, eso lo tendremos que eliminar por seguridad.  
 
-![Visualización del fichero .html de wordpress antes de aplicar la seguridad](imágenes/Captura4.png) 
+![Visualización del fichero .html de wordpress antes de aplicar la seguridad](Imágenes/Captura4.png) 
 
 ## 5. Problemas encontrados y cómo se resolvieron
 
@@ -211,7 +211,7 @@ Antes de aplicar la seguridad podemos ver el html de wordpress por defecto si es
    * *Problema:* Al ejecutar `wp core download --locale=es_ES`, WP-CLI devolvía un error indicando que no encontraba el paquete empaquetado directamente en español para la versión descargada.  
    * *Solución:* Se descargó primero el núcleo base de WordPress (`wp core download --allow-root`) y, tras completar la instalación, se descargó y activó el idioma español mediante `wp language core install es_ES` y `wp site switch-language es_ES`.   
 
-![Error de locale es_ES en WP-CLI](imágenes/Captura1.png)  
+![Error de locale es_ES en WP-CLI](Imágenes/Captura1.png)  
 
 3. **Incompatibilidad de versión de PHP con el plugin `contact-form-7`:**  
    * *Problema:* Al intentar instalar la última versión de `contact-form-7`, WP-CLI abortaba la instalación indicando que requería PHP 8.3 como mínimo, mientras que Debian 12 incorpora de serie PHP 8.2.  

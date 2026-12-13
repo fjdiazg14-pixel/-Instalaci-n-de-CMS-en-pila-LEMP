@@ -15,10 +15,6 @@ ASIR 2º
    - [2.5. Script de refuerzo de seguridad (`provision/security.sh`)](#25-script-de-refuerzo-de-seguridad-provisionsecuritysh)  
 3. [Informe de auditoría con WPScan](#3-informe-de-auditoría-con-wpscan)  
 4. [Comprobaciones de funcionamiento](#4-comprobaciones-de-funcionamiento)
-   - [4.1. Estado de la máquina, servicios y puertos en escucha](#41-estado-de-la-máquina-servicios-y-puertos-en-escucha)
-   - [4.2. Permisos de archivos y gestión mediante WP-CLI](#42-permisos-de-archivos-y-gestión-mediante-wp-cli)
-   - [4.3. Redirección HTTP a HTTPS, certificado SSL y HTTP/2](#43-redirección-http-a-https-certificado-ssl-y-http2)
-   - [4.4. Personalización, roles y límite de subida de 64 MB](#44-personalización-roles-y-límite-de-subida-de-64-mb)
 5. [Problemas encontrados y cómo se resolvieron](#5-problemas-encontrados-y-cómo-se-resolvieron)
 6. [Bibliografía](#6-bibliografía)
 
@@ -157,6 +153,16 @@ Antes de aplicar el script de refuerzo (`security.sh`) y después de ejecutarlo,
 
 wpscan --url https://localhost:8443 --disable-tls-checks  
 
+Resultado antes de la seguridad  
+
+![Resultado de WPScan antes de la seguridad](imágenes/Captura5.png)  
+![Resultado de WPScan antes de la seguridad 2](imágenes/Captura6.png)  
+
+Resultado despues de la seguridad  
+
+![Resultado de WPScan despues de la seguridad](imágenes/Captura8.png)  
+![Resultado de WPScan despues de la seguridad](imágenes/Captura9.png)  
+
 | Hallazgo | Riesgo | Medida aplicada | Resultado después |
 | :--- | :---: | :--- | :--- |
 | **Versión del servidor web expuesta** en la cabecera HTTP (`server: nginx/1.22.1`). | Bajo / Informativo | Activación de `server_tokens off;` en la configuración del servidor virtual de Nginx. | **Mitigado.** La cabecera HTTP únicamente devuelve `server: nginx` sin mostrar la versión exacta. |
@@ -165,6 +171,66 @@ wpscan --url https://localhost:8443 --disable-tls-checks
 | **Interfaz `xmlrpc.php` habilitada** (`https://localhost:8443/xmlrpc.php`), expuesta a ataques de fuerza bruta y *Pingback*. | Medio | Bloqueo del acceso a `/xmlrpc.php` mediante `deny all;` en la configuración de Nginx. | **Mitigado.** Cualquier petición a `xmlrpc.php` es denegada por el servidor web. |
 | **Ausencia de límite de intentos de inicio de sesión** y **editor de código activo** en el panel de administración. | Alto / Medio | Instalación del plugin *Limit Login Attempts Reloaded* y definición de `DISALLOW_FILE_EDIT` a `true`. | **Mitigado.** Se bloquean los intentos reiterados de acceso y desaparece el editor de temas/plugins del menú Apariencia. |
 
+## 4. Comprobaciones de funcionamiento  
 
+Una vez finalizado el despliegue automático mediante `vagrant up`, se realizaron diversas comprobaciones tanto desde la terminal como desde el navegador web para verificar el estado de la máquina virtual, los servicios, los permisos y las funcionalidades de WordPress:  
+
+* **Estado de la máquina virtual, nombre de host y servicios activos (`nginx`, `php8.2-fpm` y `mariadb`):**  
+
+![Estado de la máquina virtual](imágenes/Captura10.png)  
+![Hostname y servicios LEMP activos](imágenes/Captura11.png)  
+
+* **Verificación de permisos (`755` en carpetas, `644` en ficheros y `640` en `wp-config.php`), listado de usuarios con sus roles y plugins activos mediante WP-CLI:**  
+
+![Permisos, usuarios y plugins con WP-CLI](imágenes/Captura12.png)  
+
+* **Acceso por HTTPS (`https://localhost:8443`), portada personalizada con mi nombre y verificación del certificado SSL autofirmado (`CN=localhost`):**  
+
+![Portada de WordPress en HTTPS](imágenes/Captura13.png)  
+![Información del certificado SSL en Firefox](imágenes/Captura14.png)   
+
+* **Panel de administración como `javier_admin` (con *Limit Login Attempts Reloaded* activo), ausencia del editor de archivos en el menú *Apariencia* y límite de subida ampliado a 64 MB en *Medios*:**  
+ 
+![Menú Apariencia sin editor de archivos](imágenes/Captura15.png)  
+![Límite de subida de 64 MB en Medios](imágenes/Captura16.png)  
+
+* **Comprobación de permisos del usuario colaborador (`javier_colaborador`), donde no puede publicar directamente sino únicamente enviar entradas para revisión:**  
+
+![Vista de colaborador con botón Enviar para revisión](imágenes/Captura17.png)  
+
+Antes de aplicar la seguridad podemos ver el html de wordpress por defecto si escribimos la URl en el navegador, eso lo tendremos que eliminar por seguridad.  
+
+![Visualización del fichero .html de wordpress antes de aplicar la seguridad](imágenes/Captura4.png) 
+
+## 5. Problemas encontrados y cómo se resolvieron
+
+1. **Error de virtualización en VirtualBox (`VERR_VMX_IN_VMX_ROOT_MODE`):**  
+   * *Problema:* Al lanzar por primera vez `vagrant up` en el equipo anfitrión con Linux Mint, VirtualBox no permitía arrancar la máquina virtual porque el módulo `kvm_intel` del kernel de Linux tenía bloqueada la virtualización por hardware del procesador.  
+   * *Solución:* Se descargó temporalmente dicho módulo del kernel ejecutando `sudo modprobe -r kvm_intel` en la terminal del anfitrión, tras lo cual `vagrant up` arrancó la máquina virtual sin problemas.  
+2. **Error de paquete de idioma en WP-CLI (`The requested locale (es_ES) was not found`):**  
+   * *Problema:* Al ejecutar `wp core download --locale=es_ES`, WP-CLI devolvía un error indicando que no encontraba el paquete empaquetado directamente en español para la versión descargada.  
+   * *Solución:* Se descargó primero el núcleo base de WordPress (`wp core download --allow-root`) y, tras completar la instalación, se descargó y activó el idioma español mediante `wp language core install es_ES` y `wp site switch-language es_ES`.   
+
+![Error de locale es_ES en WP-CLI](imágenes/Captura1.png)  
+
+3. **Incompatibilidad de versión de PHP con el plugin `contact-form-7`:**  
+   * *Problema:* Al intentar instalar la última versión de `contact-form-7`, WP-CLI abortaba la instalación indicando que requería PHP 8.3 como mínimo, mientras que Debian 12 incorpora de serie PHP 8.2.  
+   * *Solución:* Se sustituyó por el plugin **Editor clásico (`classic-editor`)**, totalmente compatible con PHP 8.2, cumpliendo el requisito de contar con al menos dos plugins instalados y activados junto a Yoast SEO.  
+4. **Fallo al descomentar `server_tokens off;` en `/etc/nginx/nginx.conf`:**  
+   * *Problema:* Inicialmente se intentó activar `server_tokens off;` mediante `sed` sobre `/etc/nginx/nginx.conf`, pero no surtió efecto porque la línea comentada contenía un tabulador tras la almohadilla (`#	server_tokens off;`), por lo que WPScan seguía mostrando `nginx/1.22.1`.  
+   * *Solución:* Se inyectó `server_tokens off;` directamente dentro del bloque `server` del fichero `/etc/nginx/sites-available/wordpress`, garantizando que Nginx oculte su versión en todas las respuestas.  
+
+
+## 6. Bibliografía  
+
+* **Documentación oficial de Vagrant:** https://hashicorp.com  
+* **Manual de comandos de WP-CLI:** https://wordpress.org  
+* **Documentación oficial de Nginx (HTTPS y HTTP/2):** https://nginx.org  
+* **Guía oficial de endurecimiento (Hardening) de WordPress:** https://wordpress.org  
+
+### Uso de herramientas de Inteligencia Artificial  
+* **Herramienta utilizada:** Gemini (Google).  
+* **Fecha:** 13 de diciembre de 2026.  
+* **Finalidad:** Apoyo en la depuración de errores durante el aprovisionamiento con WP-CLI y VirtualBox, verificación de sintaxis en los scripts Bash.  
 ### 2.1. Configuración de la máquina virtual (`Vagrantfile` y `.env`)  
 
